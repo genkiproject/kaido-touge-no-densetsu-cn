@@ -4,11 +4,11 @@ export const CHUNK = 4 * 1024 * 1024;
 const MAGIC = new TextEncoder().encode('KAIDOPATCH1\n');
 const DIGEST = /^[0-9a-f]{64}$/;
 export const RELEASE = Object.freeze({
-  patchSize:10052639, patchSha256:'21890c86ccdbbfdc3e686ce5e4988314b4d83407c425e178b1bb37edc4c4791a',
+  patchSize:12984115, patchSha256:'cb0e0f5548ee874c703d63d1ee62b76bd9fd9c62099db359c10bb20272e300f2',
   inputSize:4621631488, inputSha256:'db026968bfc55da9730a1e179f89ecda75a23b12c040a6f6dc1375381b1e4115',
-  outputSize:4636448768, outputSha256:'2b9b47c2b97229b0556f7b0cac22c678d9aa3a5b48df452ef22102d0cf3ae8b9',
-  payloadSize:10051979, payloadSha256:'9fb33e2b6cb96fd607035cf22613e6e7b0e7012cd148ce59f401ece2cbd6da95',
-  version:'2026.10.22-grip-balance-v1',
+  outputSize:4636448768, outputSha256:'7a09c282ff8375616b14f915af22c6edb145f6959fb6e28dabc80be51e65ede9',
+  payloadSize:12983476, payloadSha256:'c6250112841f12dcdb1b3bfa4dab2c094a43a0b17e6c7583b4012990bac289f1',
+  version:'1.4.6',
 });
 export class PatchError extends Error {
   constructor(code,message) {super(message);this.name='PatchError';this.code=code;}

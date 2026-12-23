@@ -130,7 +130,7 @@ test('worker guards original output, insufficient quota, owned temp cleanup and 
 });
 // Optional maintenance regression. It reads the real ISO locally and discards output;
 // no image is created and no part of the ISO is sent to a server.
-test('real Japanese ISO produces exact published 1.4.1 SHA-256 (optional, no output file)',{skip:!process.env.KAIDO_TEST_ORIGINAL_ISO},async t=>{
+test('real Japanese ISO produces exact published release SHA-256 (optional, no output file)',{skip:!process.env.KAIDO_TEST_ORIGINAL_ISO},async t=>{
   const handle=await open(process.env.KAIDO_TEST_ORIGINAL_ISO,'r'),before=await handle.stat();
   try {
     // Node 24 on Windows openAsBlob wraps >4 GiB file sizes. Avoid it for the ISO.
@@ -140,7 +140,7 @@ test('real Japanese ISO produces exact published 1.4.1 SHA-256 (optional, no out
       while(filled<bytes.length) {const read=await handle.read(bytes,filled,bytes.length-filled,start+filled);if(!read.bytesRead)throw new Error('Unexpected ISO EOF');filled+=read.bytesRead;}
       return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
     }}}};
-    const patch=await openAsBlob(new URL('../assets/kaido-1.4.1.kpatch',import.meta.url));
+    const patch=await openAsBlob(new URL(`../assets/kaido-${RELEASE.version}.kpatch`,import.meta.url));
     let produced=0,maxWrite=0,closed=false;
     const result=await applyPatch({input,patch,sink:{async write(bytes){produced+=bytes.length;maxWrite=Math.max(maxWrite,bytes.length);},async close(){closed=true;},async abort(){}}});
     assert.equal(closed,true);assert.equal(produced,RELEASE.outputSize);assert.equal(result.outputSha256,RELEASE.outputSha256);assert.ok(maxWrite<=CHUNK);

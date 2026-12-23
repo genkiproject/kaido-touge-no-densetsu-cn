@@ -1,6 +1,6 @@
-import { applyPatch, hashBlob, PatchError, RELEASE, checkCancel } from './patch-core.js';
+import { applyPatch, hashBlob, PatchError, RELEASE, checkCancel } from './patch-core.js?v=1.4.6';
 
-const OUTPUT_NAME='Kaidou - Touge no Densetsu (Japan) [汉化优化版 1.4.1].iso';
+const OUTPUT_NAME=`Kaido-CHS-${RELEASE.version}.iso`;
 let controller=null,busy=false,temporary=null,ownedOutput=null,outputClosed=false;
 const progress=p=>postMessage({type:'progress',...p});
 async function removeTemporary() {
@@ -14,10 +14,10 @@ async function removeFailedOutput() {
   return true; // an empty selected file remains for the user to remove
 }
 async function fetchPatch(url,signal) {
-  progress({phase:'download_patch',done:0,total:RELEASE.patchSize,message:'下载约 10 MB 的补丁（不会上传 ISO）'});
+  progress({phase:'download_patch',done:0,total:RELEASE.patchSize,message:`下载补丁（约 ${(RELEASE.patchSize/1024**2).toFixed(1)} MB），ISO 保留在本机`});
   const response=await fetch(url,{signal,cache:'no-cache',credentials:'same-origin'});
   if(!response.ok||!response.body) throw new PatchError('PATCH_DOWNLOAD','补丁下载失败，请检查网络后重试。');
-  // The only complete Blob is the ~10 MB patch. ISO data is never assembled in memory.
+  // The only complete Blob is the patch. ISO data is never assembled in memory.
   const reader=response.body.getReader(),parts=[];let size=0;
   try {
     while(true) {
@@ -90,7 +90,7 @@ self.onmessage=async ({data})=>{
     if(typeof data.input.name==='string'&&!/\.iso$/i.test(data.input.name)) throw new PatchError('INPUT_TYPE','请选择 .iso 格式的日版原版镜像。');
     if(data.expected&&Object.entries(RELEASE).some(([k,v])=>data.expected[k]!==v)) throw new PatchError('PATCH_RELEASE','网页与补丁版本不一致，请刷新页面。');
     if(typeof DecompressionStream==='undefined') throw new PatchError('UNSUPPORTED_DEFLATE','此浏览器不支持流式解压，请更新浏览器。');
-    const patch=await fetchPatch(data.patchUrl||new URL('../assets/kaido-1.4.1.kpatch',import.meta.url),controller.signal);
+    const patch=await fetchPatch(data.patchUrl||new URL(`../assets/kaido-${RELEASE.version}.kpatch`,import.meta.url),controller.signal);
     const destination=await createSink(data.outputHandle,controller.signal);
     const result=await applyPatch({input:data.input,patch,sink:destination.sink,onProgress:progress,signal:controller.signal});
     const file=await destination.handle.getFile();
